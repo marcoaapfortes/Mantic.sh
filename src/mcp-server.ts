@@ -11,7 +11,7 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
-import { execSync, spawnSync } from 'child_process';
+import { execFileSync, spawnSync } from 'child_process';
 import path from 'path';
 
 // Zod schemas for tool inputs
@@ -345,26 +345,26 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
         const workDir = cwd || process.cwd();
 
-        // Build Mantic CLI command - use JSON mode for rich metadata
+        // Build Mantic CLI argv array - use JSON mode for rich metadata
         const ppPath = path.join(__dirname, 'index.js');
-        let cmd = `node "${ppPath}" "${query}" --json`;
+        const cliArgs = [ppPath, query, '--json'];
 
         // Add filter flag
-        if (filter === 'code') cmd += ' --code';
-        else if (filter === 'config') cmd += ' --config';
-        else if (filter === 'test') cmd += ' --test';
+        if (filter === 'code') cliArgs.push('--code');
+        else if (filter === 'config') cliArgs.push('--config');
+        else if (filter === 'test') cliArgs.push('--test');
 
         // Add impact analysis flag
-        if (includeImpact) cmd += ' --impact';
+        if (includeImpact) cliArgs.push('--impact');
 
         // Add session flag for context carryover
-        if (sessionId) cmd += ` --session "${sessionId}"`;
+        if (sessionId) cliArgs.push('--session', sessionId);
 
         // Add semantic flag
-        if (semantic) cmd += ' --semantic';
+        if (semantic) cliArgs.push('--semantic');
 
-        // Execute and capture output
-        const output = execSync(cmd, {
+        // Execute without a shell to prevent OS command injection (CWE-78)
+        const output = execFileSync(process.execPath, cliArgs, {
           cwd: workDir,
           encoding: 'utf-8',
           maxBuffer: 10 * 1024 * 1024, // 10MB buffer
@@ -673,11 +673,10 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const { cwd } = GetContextSchema.parse(args);
         const workDir = cwd || process.cwd();
 
-        // Run zero-query mode (empty query)
+        // Run zero-query mode (empty query) without a shell
         const ppPath = path.join(__dirname, 'index.js');
-        const cmd = `node "${ppPath}" "" --json`;
 
-        const output = execSync(cmd, {
+        const output = execFileSync(process.execPath, [ppPath, '', '--json'], {
           cwd: workDir,
           encoding: 'utf-8',
           maxBuffer: 10 * 1024 * 1024,
