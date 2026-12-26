@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.27
+
+- Pass MCP queries and session IDs as process arguments without shell interpretation.
+- Restrict session file lookup, writes and deletion to generated session IDs.
+- Update the MCP SDK and switch semantic reranking to Hugging Face Transformers.js with the same quantized MiniLM model. Node.js 20.9 or newer is required.
+- Report the package version in the CLI and MCP server and rebuild before packaging.
+
+## 1.0.26
+
+- Added GDScript support and switched to the MIT license.
+
 ## 1.0.25
 
 **Semantic Reranking, Code Intelligence, and Performance Improvements**

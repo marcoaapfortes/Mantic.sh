@@ -11,7 +11,7 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
-import { execSync, spawnSync } from 'child_process';
+import { execFileSync, spawnSync } from 'child_process';
 import path from 'path';
 
 // Zod schemas for tool inputs
@@ -78,7 +78,7 @@ const GetContextSchema = z.object({
 const server = new Server(
   {
     name: 'mantic',
-    version: '1.0.0',
+    version: require('../package.json').version,
   },
   {
     capabilities: {
@@ -347,24 +347,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
         // Build Mantic CLI command - use JSON mode for rich metadata
         const ppPath = path.join(__dirname, 'index.js');
-        let cmd = `node "${ppPath}" "${query}" --json`;
+        const cliArgs = [ppPath, '--json'];
+        if (filter !== 'all') cliArgs.push(`--${filter}`);
+        if (includeImpact) cliArgs.push('--impact');
+        if (sessionId) cliArgs.push('--session', sessionId);
+        if (semantic) cliArgs.push('--semantic');
+        cliArgs.push('--', query);
 
-        // Add filter flag
-        if (filter === 'code') cmd += ' --code';
-        else if (filter === 'config') cmd += ' --config';
-        else if (filter === 'test') cmd += ' --test';
-
-        // Add impact analysis flag
-        if (includeImpact) cmd += ' --impact';
-
-        // Add session flag for context carryover
-        if (sessionId) cmd += ` --session "${sessionId}"`;
-
-        // Add semantic flag
-        if (semantic) cmd += ' --semantic';
-
-        // Execute and capture output
-        const output = execSync(cmd, {
+        const output = execFileSync(process.execPath, cliArgs, {
           cwd: workDir,
           encoding: 'utf-8',
           maxBuffer: 10 * 1024 * 1024, // 10MB buffer
@@ -675,9 +665,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
         // Run zero-query mode (empty query)
         const ppPath = path.join(__dirname, 'index.js');
-        const cmd = `node "${ppPath}" "" --json`;
-
-        const output = execSync(cmd, {
+        const output = execFileSync(process.execPath, [ppPath, '--json', '--', ''], {
           cwd: workDir,
           encoding: 'utf-8',
           maxBuffer: 10 * 1024 * 1024,
@@ -766,7 +754,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const ppPath = path.join(__dirname, 'index.js');
 
         // Use spawnSync with array arguments to prevent command injection
-        const spawnResult = spawnSync('node', [ppPath, 'goto', symbol, '--json'], {
+        const spawnResult = spawnSync(process.execPath, [ppPath, 'goto', '--json', '--', symbol], {
           cwd: workDir,
           encoding: 'utf-8',
           maxBuffer: 10 * 1024 * 1024,
@@ -804,12 +792,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const ppPath = path.join(__dirname, 'index.js');
 
         // Build args array safely to prevent command injection
-        const spawnArgs = [ppPath, 'references', symbol, '--json'];
+        const spawnArgs = [ppPath, 'references', '--json'];
         if (dir) {
           spawnArgs.push('--dir', dir);
         }
 
-        const spawnResult = spawnSync('node', spawnArgs, {
+        spawnArgs.push('--', symbol);
+        const spawnResult = spawnSync(process.execPath, spawnArgs, {
           cwd: workDir,
           encoding: 'utf-8',
           maxBuffer: 10 * 1024 * 1024,

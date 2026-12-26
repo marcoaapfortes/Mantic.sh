@@ -1,4 +1,4 @@
-# Mantic Agent Rules (v1.0.25)
+# Mantic Agent Rules
 
 Configure your AI assistant to use Mantic as its primary search engine with advanced features.
 
@@ -6,7 +6,7 @@ Configure your AI assistant to use Mantic as its primary search engine with adva
 Create a file named `.cursorrules` in the root of your project:
 
 ```markdown
-# Codebase Search Protocol (Mantic v1.0.25)
+# Codebase Search Protocol (Mantic)
 
 You have access to `mantic`, a semantic code search engine with Hybrid Intelligence.
 
@@ -44,7 +44,7 @@ At the start of ANY task, run `get_context()` to see modified files and suggesti
 Add this to your **Project Instructions** in Claude:
 
 ```markdown
-# Tool Usage Guidelines (Mantic v1.0.25)
+# Tool Usage Guidelines (Mantic)
 
 ## Capabilities
 You have access to Mantic, capable of:
@@ -66,7 +66,7 @@ ALWAYS prioritize high-confidence files.
 If using the terminal-based `claude` CLI, add this to your prompt:
 
 ```markdown
-# Search Capability (Mantic v1.0.25)
+# Search Capability (Mantic)
 
 You have access to Mantic via the terminal.
 

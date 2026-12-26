@@ -13,7 +13,11 @@ Mantic is a **context-aware code search engine** that prioritizes **relevance ov
 
 **Overall Assessment**: 4/5 - Excellent for AI agents, good for developers, needs speed optimization for 100K+ file repos.
 
-## What's New in v1.0.25
+## Security update in v1.0.27
+
+Upgrade with `npm install -g mantic.sh@latest` and restart any running MCP servers. Mantic requires Node.js 20.9 or newer. This patch updates the MCP and semantic search dependencies, passes MCP searches directly to Node without a shell, and restricts session filenames to generated IDs.
+
+## Features introduced in v1.0.25
 
 **Enterprise-Grade Context Infrastructure**
 
@@ -362,3 +366,12 @@ See [LICENSE](LICENSE) for the full MIT terms.
 Note: earlier releases published under AGPL-3.0 remain available under the
 terms they were originally shipped with. The repository is MIT-licensed going
 forward.
+
+
+## Local CI and releases
+
+Use Node.js 22 or newer for development, including VS Code packaging. Run `npm run ci` from the repository root. It installs both lockfiles from scratch, audits both dependency trees, builds the CLI and extension, runs the CLI and MCP tests, and previews the npm package. Registry access is required. GitHub Actions is optional.
+
+To release a committed version from a clean `main` branch, run `npm run release`. The command runs local CI, creates an annotated tag from the package version, and pushes the tested commit and tag together to `origin`. It refuses to overwrite a remote tag. If the push fails, fix the problem and retry with the same commit.
+
+For subsequent patches, run `npm version patch --no-git-tag-version` before committing the changes and changelog. Then run `npm run release`. Publishing to npm is a separate step with `npm publish`. Both packing and publishing rebuild `dist`.

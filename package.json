@@ -1,6 +1,6 @@
 {
   "name": "mantic.sh",
-  "version": "1.0.26",
+  "version": "1.0.27",
   "description": "A structural code search engine for AI agents.",
   "main": "dist/index.js",
   "bin": {
@@ -12,7 +12,12 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "mcp": "node dist/mcp-server.js",
-    "mcp:inspect": "npx @modelcontextprotocol/inspector node dist/mcp-server.js"
+    "mcp:inspect": "npx @modelcontextprotocol/inspector node dist/mcp-server.js",
+    "prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "prepack": "npm run build",
+    "test": "node --test test/package.test.cjs",
+    "ci": "npm ci && npm audit && npm run build && npm test && npm pack --dry-run --ignore-scripts && npm --prefix vscode-extension ci && npm --prefix vscode-extension audit && npm --prefix vscode-extension run compile",
+    "release": "node scripts/release.cjs"
   },
   "keywords": [
     "ai",
@@ -27,12 +32,20 @@
     "typescript": "^5.3.3"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.25.1",
-    "@xenova/transformers": "^2.17.0",
+    "@huggingface/transformers": "^4.3.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "chalk": "^4.1.2",
     "commander": "^14.0.2",
     "fast-glob": "^3.3.3",
     "web-tree-sitter": "^0.26.3",
     "zod": "^4.3.4"
-  }
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "files": [
+    "dist/*.js",
+    "AGENT_RULES.md",
+    "CHANGELOG.md"
+  ]
 }

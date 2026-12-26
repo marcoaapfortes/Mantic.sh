@@ -64,7 +64,7 @@ export class SemanticScorer {
             await fs.mkdir(CACHE_DIR, { recursive: true });
 
             // Dynamic import to avoid loading transformers.js until needed
-            const { pipeline, env } = await import('@xenova/transformers');
+            const { pipeline, env } = await import('@huggingface/transformers');
 
             // Configure cache location
             env.cacheDir = CACHE_DIR;
@@ -72,7 +72,7 @@ export class SemanticScorer {
             env.allowRemoteModels = true;
 
             // Check if model exists locally
-            const modelPath = path.join(CACHE_DIR, MODEL_NAME.replace('/', '_'));
+            const modelPath = path.join(CACHE_DIR, MODEL_NAME, 'onnx', 'model_quantized.onnx');
             const modelExists = await this.checkModelExists(modelPath);
 
             if (!modelExists) {
@@ -81,7 +81,7 @@ export class SemanticScorer {
 
             // Load the feature extraction pipeline
             this.pipeline = await pipeline('feature-extraction', MODEL_NAME, {
-                quantized: true,
+                dtype: 'q8',
                 progress_callback: modelExists ? undefined : (progress: any) => {
                     if (progress.status === 'downloading') {
                         const pct = Math.round((progress.loaded / progress.total) * 100);
@@ -249,7 +249,7 @@ export class SemanticScorer {
      */
     static async isAvailable(): Promise<boolean> {
         try {
-            await import('@xenova/transformers');
+            await import('@huggingface/transformers');
             return true;
         } catch {
             return false;

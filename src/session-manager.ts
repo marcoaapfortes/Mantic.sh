@@ -92,6 +92,13 @@ export class SessionManager {
         return session;
     }
 
+    private sessionPath(id: string): string {
+        if (typeof id !== 'string' || !/^session-[0-9]+-[a-z0-9]+$/.test(id)) {
+            throw new Error('Invalid session ID');
+        }
+        return path.join(this.sessionsDir, `${id}.json`);
+    }
+
     /**
      * Load an existing session
      */
@@ -99,25 +106,21 @@ export class SessionManager {
         await this.ensureSessionsDir();
 
         try {
-            // 1. Try loading as ID first
-            let sessionPath = path.join(this.sessionsDir, `${idOrName}.json`);
-
-            // 2. If not found or not a UUID, search by name
+            let sessionPath: string;
             try {
+                sessionPath = this.sessionPath(idOrName);
                 await fs.access(sessionPath);
             } catch {
-                // Not found by ID, look for name
+                // Names are metadata only and may contain path separators.
                 const sessions = await this.listSessions();
                 const match = sessions.find(s => s.name === idOrName && s.status === 'active');
-                if (match) {
-                    sessionPath = path.join(this.sessionsDir, `${match.id}.json`);
-                } else {
-                    return null;
-                }
+                if (!match) return null;
+                sessionPath = this.sessionPath(match.id);
             }
 
             const content = await fs.readFile(sessionPath, 'utf-8');
             const data = JSON.parse(content);
+            if (this.sessionPath(data.metadata.id) !== sessionPath) return null;
 
             // Reconstruct Map from JSON
             const session: Session = {
@@ -145,7 +148,7 @@ export class SessionManager {
     private async saveSession(session: Session): Promise<void> {
         await this.ensureSessionsDir();
 
-        const sessionPath = path.join(this.sessionsDir, `${session.metadata.id}.json`);
+        const sessionPath = this.sessionPath(session.metadata.id);
 
         // Convert Map to object for JSON serialization
         const serialized = {
@@ -340,7 +343,7 @@ export class SessionManager {
         await this.ensureSessionsDir();
 
         try {
-            const sessionPath = path.join(this.sessionsDir, `${sessionId}.json`);
+            const sessionPath = this.sessionPath(sessionId);
             await fs.unlink(sessionPath);
 
             if (this.activeSession?.metadata.id === sessionId) {
